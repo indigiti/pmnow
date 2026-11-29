@@ -40,7 +40,6 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="site-layout <?= ($activeNav ?? '') === 'watch' ? 'watch-layout' : '' ?>">
-<?php if (($activeNav ?? '') !== 'watch'): ?>
   <aside class="desktop-rail" aria-label="Desktop navigation">
     <a class="desktop-brand" href="<?=pm_e(pm_url('/'))?>">
       <span class="desktop-brand-mark">PM</span>
@@ -57,9 +56,7 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
     </nav>
     <div class="desktop-edition"><strong>Pune edition</strong><span>City, PCMC and neighbourhood reporting</span></div>
   </aside>
-<?php endif; ?>
   <div class="app-shell" id="main-content" tabindex="-1"><?= $content ?></div>
-<?php if (($activeNav ?? '') !== 'watch'): ?>
   <aside class="desktop-context" aria-label="Pune context">
     <div class="context-card">
       <div class="context-live">Pune Now</div>
@@ -78,7 +75,6 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
       <div class="context-links"><a href="<?=pm_e(pm_url('/profile'))?>"><span>Personalize My Pune</span><?=pm_icon('arrow-right','sm')?></a></div>
     </div>
   </aside>
-<?php endif; ?>
 </div>
 <?php if (($activeNav ?? '') !== 'watch'): require $viewRoot . '/components/bottom-nav.php'; endif; ?>
 <div id="toast" class="toast" role="status" aria-live="polite">Saved</div>
