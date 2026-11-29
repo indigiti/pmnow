@@ -53,6 +53,8 @@ test('Watch uses the full desktop shell, navigation rails and editorial story gr
   await expect(page.locator('.desktop-context')).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Desktop navigation'}).getByRole('link',{name:/Watch/})).toHaveAttribute('aria-current','page');
   await expect(page.locator('.watch-intro h1')).toHaveText('Watch Pune');
+  const heroImage=page.locator('.reel img').first();
+  await expect.poll(()=>heroImage.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
   const metrics=await page.evaluate(()=>{
     const shell=document.querySelector('.watch-layout .app-shell');
     const header=document.querySelector('.watch-top');
@@ -114,4 +116,9 @@ test('Watch keeps the immersive phone feed and does not fake video playback', as
   await reel.click({position:{x:12,y:12}});
   await expect(reel).not.toHaveClass(/paused/);
   await expect(page.locator('#toast')).not.toContainText(/Playing|Paused/);
+  const bookmark=reel.locator('[data-bookmark]');
+  const wasSaved=await bookmark.evaluate(el=>el.classList.contains('on'));
+  await bookmark.click();
+  if(wasSaved) await expect(bookmark).not.toHaveClass(/on/);
+  else await expect(bookmark).toHaveClass(/on/);
 });
