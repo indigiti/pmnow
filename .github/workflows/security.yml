@@ -49,6 +49,7 @@ jobs:
           PYTHONPATH=. python engine/tests/smoke.py
           PYTHONPATH=. python tests/m7_engine_smoke.py
           PYTHONPATH=. python tests/area_location_smoke.py
+          PYTHONPATH=. python tests/civic_smoke.py
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -79,6 +80,7 @@ jobs:
           php tests/m11_smoke.php
           php tests/m12_smoke.php
           php tests/area_pulse_smoke.php
+          php tests/city_ledger_smoke.php
           php tests/sample_badge_smoke.php
           rm -f .env
 
