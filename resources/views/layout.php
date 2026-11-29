@@ -38,6 +38,7 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
 <link rel="stylesheet" href="<?=pm_e(pm_asset('resources/css/app.css','/assets/app.css'))?>">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="site-layout <?= ($activeNav ?? '') === 'watch' ? 'watch-layout' : '' ?>">
 <?php if (($activeNav ?? '') !== 'watch'): ?>
   <aside class="desktop-rail" aria-label="Desktop navigation">
@@ -45,18 +46,19 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
       <span class="desktop-brand-mark">PM</span>
       <span>Pune Mirror<small>NOW · LOCAL NEWS</small></span>
     </a>
-    <nav class="desktop-nav">
+    <nav class="desktop-nav" aria-label="Desktop navigation">
       <a href="<?=pm_e(pm_url('/'))?>" <?=($activeNav??'')==='home'?'aria-current="page"':''?>><?=pm_icon('home')?> <span>Home</span></a>
       <a href="<?=pm_e(pm_url('/explore'))?>" <?=($activeNav??'')==='explore'?'aria-current="page"':''?>><?=pm_icon('search')?> <span>Explore</span></a>
       <a href="<?=pm_e(pm_url('/area-map'))?>"><?=pm_icon('pin')?> <span>Area Pulse</span></a>
-      <a href="<?=pm_e(pm_url('/watch'))?>"><?=pm_icon('play')?> <span>Watch</span></a>
+      <a href="<?=pm_e(pm_url('/watch'))?>" <?=($activeNav??'')==='watch'?'aria-current="page"':''?>><?=pm_icon('play')?> <span>Watch</span></a>
+      <a href="<?=pm_e(pm_url('/utility'))?>" <?=($activeNav??'')==='utility'?'aria-current="page"':''?>><?=pm_icon('grid')?> <span>Pune Utility</span></a>
       <a href="<?=pm_e(pm_url('/notifications'))?>" <?=($activeNav??'')==='notifications'?'aria-current="page"':''?>><?=pm_icon('bell')?> <span>Alerts</span></a>
       <a href="<?=pm_e(pm_url('/profile'))?>" <?=($activeNav??'')==='profile'?'aria-current="page"':''?>><?=pm_icon('user')?> <span>My Pune</span></a>
     </nav>
     <div class="desktop-edition"><strong>Pune edition</strong><span>City, PCMC and neighbourhood reporting</span></div>
   </aside>
 <?php endif; ?>
-  <div class="app-shell"><?= $content ?></div>
+  <div class="app-shell" id="main-content" tabindex="-1"><?= $content ?></div>
 <?php if (($activeNav ?? '') !== 'watch'): ?>
   <aside class="desktop-context" aria-label="Pune context">
     <div class="context-card">
@@ -67,6 +69,7 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
         <a href="<?=pm_e(pm_url('/category/traffic'))?>"><span>Traffic</span><?=pm_icon('arrow-right','sm')?></a>
         <a href="<?=pm_e(pm_url('/category/civic'))?>"><span>Civic</span><?=pm_icon('arrow-right','sm')?></a>
         <a href="<?=pm_e(pm_url('/category/events'))?>"><span>What’s on</span><?=pm_icon('arrow-right','sm')?></a>
+        <a href="<?=pm_e(pm_url('/utility'))?>"><span>Pune Utility</span><?=pm_icon('arrow-right','sm')?></a>
       </div>
     </div>
     <div class="context-card">

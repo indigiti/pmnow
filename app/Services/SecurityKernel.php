@@ -19,6 +19,11 @@ final class SecurityKernel
         if ($request->path === '/api/admin/session' && $request->method === 'POST') {
             $r = $this->rateLimiter->hit('admin-login', $subject, (int)($this->config['security']['login_rate_limit'] ?? 10), 300);
             if (!$r['allowed']) { header('Retry-After: ' . max(1, $r['reset_at'] - time())); Response::error('RATE_LIMITED','Too many sign-in attempts',429); }
+        } elseif ($request->method === 'POST' && $request->path === '/api/v1/analytics/events') {
+            // Telemetry is a frequent, automatic POST (page views, impressions and read depth).
+            // Keep it protected, but do not let passive analytics exhaust the user's mutation budget.
+            $r = $this->rateLimiter->hit('analytics-events', $subject, 300, 60);
+            if (!$r['allowed']) { header('Retry-After: ' . max(1, $r['reset_at'] - time())); Response::error('RATE_LIMITED','Too many analytics events',429); }
         } elseif (in_array($request->method, ['POST','PATCH','PUT','DELETE'], true)) {
             $limit = str_starts_with($request->path, '/api/admin/') ? 120 : 60;
             $r = $this->rateLimiter->hit('mutation', $subject, $limit, 60);
