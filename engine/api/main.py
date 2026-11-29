@@ -100,3 +100,14 @@ async def content_duplicate(request: CompareEnvelope) -> dict[str, Any]:
 @app.post("/v1/content/related")
 async def content_related(request: CompareEnvelope) -> dict[str, Any]:
     return {"data": find_related(request.content, request.candidates, request.limit)}
+
+
+@app.get("/v1/civic/sources/{source}")
+async def civic_source(source: str) -> dict[str, Any]:
+    from engine.intelligence.civic import SOURCES, acquire
+    if source not in SOURCES:
+        raise HTTPException(status_code=404, detail="Unknown civic source")
+    try:
+        return {"data": await acquire(source)}
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail="Civic source unavailable") from exc

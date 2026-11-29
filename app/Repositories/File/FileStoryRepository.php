@@ -13,7 +13,12 @@ final class FileStoryRepository implements StoryRepository
 
     public function save(array $story): array
     {
+        $previous=isset($story['id'])?$this->find((string)$story['id']):null;
         $saved = $this->store->put('stories', $story);
+        if($previous&&($previous['status']??'')==='published'&&$previous!==$saved){
+            // Private preservation history; never expose superseded or withdrawn text publicly by default.
+            $this->store->appendEvent('story-revisions',['story_id'=>$saved['id'],'before'=>$previous,'after'=>$saved]);
+        }
         $this->rebuildIndexes();
         $this->store->appendEvent('stories', ['event' => 'story.saved', 'story_id' => $saved['id']]);
         return $saved;

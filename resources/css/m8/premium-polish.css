@@ -292,3 +292,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .reading-reason{display:inline-block;color:var(--pm-blue-deep);font-size:12px;font-weight:700;margin-top:8px}
 @media(max-width:1023px){.watch-layout .watch-page{padding-bottom:calc(var(--pm-nav-h) + env(safe-area-inset-bottom));}}
 @media(max-width:699px){.watch-layout .watch-page{padding-bottom:0;}.watch-layout .watch-empty{margin-top:84px;}}
+
+.city-discovery-links{display:flex;flex-wrap:wrap;gap:8px}.personalization-links{flex-wrap:wrap;row-gap:7px}.sect .admin-form{display:grid;gap:12px}.sect .admin-form label{display:grid;gap:5px}.sect .admin-form input:not([type=checkbox]),.sect .admin-form textarea{width:100%;min-width:0;border:1px solid var(--pm-line);border-radius:10px;padding:10px;background:#fff}.sect .admin-form textarea{min-height:120px}.sect .admin-form button{justify-self:start}

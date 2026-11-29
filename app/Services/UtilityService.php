@@ -39,7 +39,7 @@ final class UtilityService
         $rows=[];
         foreach($this->store->all('utility-updates') as $row){
             if(($row['entity_id']??'')!==$entityId||!($row['is_public']??true))continue;
-            if($activeOnly&&($row['status']??'active')!=='active')continue;
+            if($activeOnly&&$this->effectiveStatus($row)!=='active')continue;
             $rows[]=$this->decorateUpdate($row,$entity);
         }
         usort($rows,fn($a,$b)=>strcmp((string)($b['published_at']??$b['created_at']??''),(string)($a['published_at']??$a['created_at']??'')));
@@ -53,7 +53,7 @@ final class UtilityService
         $rows=[];
         foreach($this->store->all('utility-updates') as $row){
             if(!($row['is_public']??true))continue;
-            if($activeOnly&&($row['status']??'active')!=='active')continue;
+            if($activeOnly&&$this->effectiveStatus($row)!=='active')continue;
             $entity=$this->entity((string)($row['entity_id']??''));
             if(!$entity)continue;
             if($kind&&($entity['kind']??'')!==$kind)continue;
@@ -133,7 +133,7 @@ final class UtilityService
             'external_id'=>isset($data['external_id'])?trim((string)$data['external_id']):null,
             'metadata'=>is_array($data['metadata']??null)?$data['metadata']:[],
         ]);
-        $sent=$this->notifyFollowers($entity,$record);
+        $sent=($record['is_public']&&$this->effectiveStatus($record)==='active')?$this->notifyFollowers($entity,$record):0;
         $this->store->appendEvent('utility',[
             'event'=>'utility_update_created','entity_id'=>$entity['id'],'update_id'=>$record['id'],
             'kind'=>$entity['kind'],'severity'=>$severity,'follower_notifications'=>$sent
@@ -172,7 +172,7 @@ final class UtilityService
     public function metrics():array
     {
         $updates=$this->store->all('utility-updates');
-        $active=array_values(array_filter($updates,fn($r)=>($r['status']??'active')==='active'&&($r['is_public']??true)));
+        $active=array_values(array_filter($updates,fn($r)=>$this->effectiveStatus($r)==='active'&&($r['is_public']??true)));
         $byKind=[];$critical=0;
         foreach($active as $row){
             $entity=$this->entity((string)($row['entity_id']??''));$kind=(string)($entity['kind']??'unknown');
@@ -205,8 +205,23 @@ final class UtilityService
         return $row;
     }
 
+    public function effectiveStatus(array $row,?int $now=null):string
+    {
+        $now??=time();
+        $status=(string)($row['status']??'active');
+        if($status!=='active')return $status;
+        $ends=strtotime((string)($row['ends_at']??''));
+        $starts=strtotime((string)($row['starts_at']??''));
+        if($ends!==false&&$ends<=$now)return 'expired';
+        if($starts!==false&&$starts>$now)return 'scheduled';
+        return 'active';
+    }
+
     private function decorateUpdate(array $row,array $entity):array
     {
+        $row['status']=$this->effectiveStatus($row);
+        $reviewed=strtotime((string)($row['verified_at']??''));
+        $row['freshness']=$reviewed===false||$reviewed>time()?'unverified':(time()-$reviewed>86400?'review overdue':'recently reviewed');
         $row['entity']=$entity;
         $row['path']='/utility/'.($entity['slug']??'');
         return $row;

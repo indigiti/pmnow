@@ -11,5 +11,6 @@
     <button class="act" type="button" data-share-url="<?=pm_e($path)?>" data-share-title="<?=pm_e($story['headline'])?>"><?=pm_icon('share','sm')?> <span>Share</span></button>
     <button class="act <?= $saved?'on':'' ?>" type="button" data-bookmark="<?= pm_e($story['id']) ?>"><?=pm_icon('bookmark','sm')?> <span><?= $saved?'Saved':'Save' ?></span></button>
   </div>
+  <p class="pm-muted"><a href="<?=pm_e(pm_url('/translations/'.$story['id']))?>">Available reviewed translations</a></p>
   <div class="article-text"><?php foreach (preg_split('/\n\n+/', $story['body']??'') as $p): ?><p><?= pm_e($p) ?></p><?php endforeach; ?></div>
 </main>

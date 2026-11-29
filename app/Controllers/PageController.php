@@ -38,6 +38,11 @@ final class PageController
         ]);
     }
 
+    public function latest():never
+    {
+        $this->page('pages/home',['stories'=>$this->stories->feed(12),'activeNav'=>'home','userState'=>$this->users->state(),'latestEdition'=>true,'seo'=>$this->seo->site('Latest Pune news | PMNow','Unpersonalized latest published news','/latest')]);
+    }
+
     public function areaMap():never
     {
         if(!$this->areaPulse)Response::html('<h1>Area discovery unavailable</h1>',503);

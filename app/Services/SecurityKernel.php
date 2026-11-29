@@ -24,6 +24,9 @@ final class SecurityKernel
             // Keep it protected, but do not let passive analytics exhaust the user's mutation budget.
             $r = $this->rateLimiter->hit('analytics-events', $subject, 300, 60);
             if (!$r['allowed']) { header('Retry-After: ' . max(1, $r['reset_at'] - time())); Response::error('RATE_LIMITED','Too many analytics events',429); }
+        } elseif ($request->method==='POST' && in_array($request->path,['/api/v1/city/submissions','/api/v1/city/membership'],true)) {
+            $r=$this->rateLimiter->hit('city-reader-submissions',$subject,10,60);
+            if(!$r['allowed'])Response::error('RATE_LIMITED','Too many submissions',429);
         } elseif (in_array($request->method, ['POST','PATCH','PUT','DELETE'], true)) {
             $limit = str_starts_with($request->path, '/api/admin/') ? 120 : 60;
             $r = $this->rateLimiter->hit('mutation', $subject, $limit, 60);
