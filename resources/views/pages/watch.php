@@ -19,16 +19,44 @@
     </div>
   <?php else: ?>
     <section class="reels" aria-label="Visual stories">
-      <?php foreach($reels as $index=>$story): $m=$story['media'][0]??null; $saved=in_array($story['id'],$userState['bookmark_story_ids']??[],true); $path=pm_story_path($story); ?>
-      <article class="reel" data-reel data-reel-index="<?= (int)$index ?>">
-        <img
-          src="<?= pm_e(pm_media($m)) ?>"
-          alt="<?=pm_e($story['headline']??'Pune visual news update')?>"
-          loading="<?= $index===0?'eager':'lazy' ?>"
-          fetchpriority="<?= $index===0?'high':'auto' ?>"
-          decoding="async"
-          draggable="false"
-        >
+      <?php foreach($reels as $index=>$story):
+        $videoMedia=null; $imageMedia=null; $thumbnailMedia=null;
+        foreach(($story['media']??[]) as $candidate){
+          $mediaType=(string)($candidate['type']??'');
+          if($mediaType==='video' && $videoMedia===null)$videoMedia=$candidate;
+          elseif($mediaType==='image' && $imageMedia===null)$imageMedia=$candidate;
+          elseif($mediaType==='thumbnail' && $thumbnailMedia===null)$thumbnailMedia=$candidate;
+        }
+        $m=$videoMedia??$imageMedia??$thumbnailMedia;
+        $poster=$imageMedia??$thumbnailMedia;
+        $isVideo=$videoMedia!==null;
+        $saved=in_array($story['id'],$userState['bookmark_story_ids']??[],true);
+        $path=pm_story_path($story);
+      ?>
+      <article class="reel<?= $isVideo?' has-video':'' ?>" data-reel data-media-type="<?=pm_e((string)($m['type']??'none'))?>" data-reel-index="<?= (int)$index ?>">
+        <?php if($isVideo): ?>
+          <video
+            class="reel-media"
+            src="<?=pm_e(pm_media($m))?>"
+            <?php if($poster): ?>poster="<?=pm_e(pm_media($poster))?>"<?php endif; ?>
+            controls
+            playsinline
+            preload="metadata"
+            aria-label="Video story: <?=pm_e($story['headline']??'Pune visual news update')?>"
+          ></video>
+        <?php elseif($m): ?>
+          <img
+            class="reel-media"
+            src="<?= pm_e(pm_media($m)) ?>"
+            alt="<?=pm_e($story['headline']??'Pune visual news update')?>"
+            loading="<?= $index===0?'eager':'lazy' ?>"
+            fetchpriority="<?= $index===0?'high':'auto' ?>"
+            decoding="async"
+            draggable="false"
+          >
+        <?php else: ?>
+          <div class="reel-media reel-media-fallback" role="img" aria-label="Visual preview unavailable"></div>
+        <?php endif; ?>
         <div class="reel-copy">
           <span class="flag"><?=pm_e($story['categories'][0]['name']??'PUNE NOW')?></span><?php if(!empty($story['is_sample'])): require $viewRoot.'/components/sample-badge.php'; endif; ?>
           <h2><?= pm_e($story['headline']) ?></h2>
