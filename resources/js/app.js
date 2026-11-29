@@ -396,7 +396,7 @@ window.gsap = gsap;
 
   // Watch entries are image-led story cards, not playable video. Track visibility
   // without exposing a fake pause/play interaction on static editorial imagery.
-  $('.reel').forEach((reel,i)=>{
+  $$('.reel').forEach((reel,i)=>{
     if('IntersectionObserver' in window){
       const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>.7){analyticsTrack('reel_view',{index:i,path:location.pathname});io.disconnect();}}),{threshold:[.7]});
       io.observe(reel);
