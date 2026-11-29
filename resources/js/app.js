@@ -394,17 +394,13 @@ window.gsap = gsap;
     },12000);
   }
 
-  // Reels: native scroll snap; tap empty media area to toggle paused treatment.
-  $$('.reel').forEach((reel,i)=>{
+  // Watch entries are image-led story cards, not playable video. Track visibility
+  // without exposing a fake pause/play interaction on static editorial imagery.
+  $('.reel').forEach((reel,i)=>{
     if('IntersectionObserver' in window){
       const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>.7){analyticsTrack('reel_view',{index:i,path:location.pathname});io.disconnect();}}),{threshold:[.7]});
       io.observe(reel);
     }
-    reel.addEventListener('click',e=>{
-    if(e.target.closest('a,button')) return;
-    reel.classList.toggle('paused'); reel.querySelector('img').style.filter=reel.classList.contains('paused')?'brightness(.48)':'brightness(.76)';
-    toast(reel.classList.contains('paused')?'Paused':'Playing');
-  });
   });
 })();
 
