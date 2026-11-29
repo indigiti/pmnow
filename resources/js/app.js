@@ -186,6 +186,21 @@ window.gsap = gsap;
     storyCards.forEach(card=>io.observe(card));
   }
 
+  // Progressive reveal: content remains visible when motion is reduced or IO is unavailable.
+  if(!reducedMotion && 'IntersectionObserver' in window){
+    const revealNodes=$('.story.compact,.trend,.topic,.utility-card,.area-directory-item');
+    revealNodes.forEach(node=>node.classList.add('pm-reveal-pending'));
+    const revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        entry.target.classList.add('pm-revealed');
+        entry.target.classList.remove('pm-reveal-pending');
+        revealObserver.unobserve(entry.target);
+      });
+    },{rootMargin:'0px 0px -36px 0px',threshold:.06});
+    revealNodes.forEach(node=>revealObserver.observe(node));
+  }
+
   const prefForm=$('[data-preferences]');
   if(prefForm){
     prefForm.addEventListener('submit',async(e)=>{
