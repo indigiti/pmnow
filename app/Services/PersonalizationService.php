@@ -49,6 +49,8 @@ final class PersonalizationService
         $channels=array_map([$this,'norm'],(array)($prefs['channels']??[]));
         $followed=array_flip($state['follow_story_ids']??[]);
         $bookmarked=array_flip($state['bookmark_story_ids']??[]);
+        $history=($prefs['behavioral_personalization']??false)===true?(array)($state['user']['reading_interests']??[]):[];
+        $now=time();
         $rows=$this->stories->feed(50);
         foreach($rows as $i=>&$story){
             $score=max(0,50-$i);$reasons=[];
@@ -60,10 +62,24 @@ final class PersonalizationService
             if(isset($bookmarked[$story['id']??''])){$score+=20;$reasons[]='saved_interest';}
             if(($story['type']??'')==='live'){$score+=20;$reasons[]='live';}
             elseif(($story['type']??'')==='developing'){$score+=12;$reasons[]='developing';}
+            $topicIds=array_column($story['categories']??[],'id');
+            $areaIds=array_column($story['locations']??[],'id');
+            $affinity=0.0;
+            foreach($history as $readId=>$interest){
+                if($readId===($story['id']??'')||!is_array($interest))continue;
+                $age=max(0,($now-(int)($interest['at']??0))/86400);
+                if($age>=30)continue;
+                $match=(array_intersect($topicIds,(array)($interest['topics']??[]))?2:0)
+                    +(array_intersect($areaIds,(array)($interest['areas']??[]))?1:0);
+                $affinity+=$match*min(3,max(0,(int)($interest['weight']??0)))*pow(0.5,$age/7);
+            }
+            // Explicit preferences and editorial/live signals retain priority.
+            $boost=min(35,(int)round($affinity));
+            if($boost>0){$score+=$boost;$reasons[]='reading_interest';}
             $story['_personalization']=['score'=>$score,'reasons'=>$reasons];
         }
         unset($story);
-        usort($rows,fn($a,$b)=>(int)($b['_personalization']['score']??0)<=>(int)($a['_personalization']['score']??0));
+        usort($rows,fn($a,$b)=>((int)($b['_personalization']['score']??0)<=>(int)($a['_personalization']['score']??0)) ?: strcmp((string)($b['published_at']??''),(string)($a['published_at']??'')) ?: strcmp((string)$a['id'],(string)$b['id']));
         return $rows;
     }
 

@@ -210,7 +210,8 @@ window.gsap = gsap;
       const status=$('[data-preference-status]',prefForm);
       if(status)status.textContent='Saving…';
       try{
-        await api('/api/v1/me/preferences',{method:'PATCH',body:JSON.stringify({areas,channels})});
+        const behavioral_personalization=Boolean(prefForm.querySelector('[name="behavioral_personalization"]')?.checked);
+        await api('/api/v1/me/preferences',{method:'PATCH',body:JSON.stringify({areas,channels,behavioral_personalization})});
         if(status)status.textContent='Saved';
         toast('My Pune updated');
       }catch(err){
@@ -222,8 +223,73 @@ window.gsap = gsap;
 
   // Neighbourhood map: selection highlights the same area in the schematic
   // locator and the report list. Pins never represent live congestion speeds.
+  const resetReading=document.querySelector('[data-reset-reading]');
+  resetReading?.addEventListener('click',async()=>{
+    const status=document.querySelector('[data-preference-status]');
+    resetReading.disabled=true;
+    try{
+      await api('/api/v1/me/preferences',{method:'PATCH',body:JSON.stringify({reset_reading_interests:true})});
+      if(status)status.textContent='Reading recommendations reset';
+    }catch(err){if(status)status.textContent=err.message;}
+    finally{resetReading.disabled=false;}
+  });
+
   const pulseMap=$('[data-area-map]');
   if(pulseMap){
+    const layer=pulseMap.querySelector('[data-street-map-layer]');
+    const toggle=document.querySelector('[data-load-street-map]');
+    const attribution=document.querySelector('[data-map-attribution]');
+    const providerStatus=document.querySelector('[data-map-provider-status]');
+    const pins=[...pulseMap.querySelectorAll('[data-map-area]')];
+    const original=pins.map(pin=>[pin.style.getPropertyValue('--pin-x'),pin.style.getPropertyValue('--pin-y')]);
+    // Web Mercator projection; only tiles intersecting this Pune-area viewport are requested.
+    const project=(lat,lon,z)=>{
+      const n=2**z,rad=Math.max(-85.0511,Math.min(85.0511,lat))*Math.PI/180;
+      return [(lon+180)/360*n,(1-Math.asinh(Math.tan(rad))/Math.PI)/2*n];
+    };
+    let streetEnabled=false,loaded=false;
+    const showStreet=(active)=>{
+      streetEnabled=active;
+      layer.hidden=!active;attribution.hidden=!active;
+      pulseMap.classList.toggle('has-street-map',active);
+      toggle.setAttribute('aria-pressed',String(active));
+      toggle.textContent=active?'Show schematic':'Show street map';
+      pins.forEach((pin,i)=>{
+        const [x,y]=active?[pin.dataset.streetX,pin.dataset.streetY]:original[i];
+        pin.style.setProperty('--pin-x',x);pin.style.setProperty('--pin-y',y);
+      });
+      providerStatus.textContent=active?'Street map · published news by approximate neighbourhood.':'Schematic map · select a neighbourhood to see its reporting.';
+    };
+    toggle?.addEventListener('click',async()=>{
+      if(streetEnabled||loaded){showStreet(!streetEnabled);return;}
+      toggle.disabled=true;providerStatus.textContent='Loading street map…';
+      const z=pulseMap.clientWidth>520?12:11;
+      const [left,top]=project(18.67,73.71,z),[right,bottom]=project(18.43,73.95,z);
+      const w=right-left,h=bottom-top;
+      const images=[];
+      try{
+        for(let x=Math.floor(left);x<Math.ceil(right);x++)for(let y=Math.floor(top);y<Math.ceil(bottom);y++){
+          const img=document.createElement('img');
+          img.alt='';img.setAttribute('aria-hidden','true');img.referrerPolicy='strict-origin-when-cross-origin';
+          img.style.left=((x-left)/w*100)+'%';img.style.top=((y-top)/h*100)+'%';
+          img.style.width=(100/w+.03)+'%';img.style.height=(100/h+.03)+'%';
+          images.push(new Promise((resolve,reject)=>{
+            const timer=setTimeout(()=>reject(new Error('Map timeout')),10000);
+            img.onload=()=>{clearTimeout(timer);resolve();};
+            img.onerror=()=>{clearTimeout(timer);reject(new Error('Map tile unavailable'));};
+          }));
+          layer.append(img);
+          img.src='https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png';
+        }
+        await Promise.all(images);
+        pins.forEach(pin=>{
+          const [x,y]=project(Number(pin.dataset.lat),Number(pin.dataset.lon),z);
+          pin.dataset.streetX=((x-left)/w*100)+'%';pin.dataset.streetY=((y-top)/h*100)+'%';
+        });
+        loaded=true;showStreet(true);
+      }catch(_){layer.replaceChildren();providerStatus.textContent='Street tiles unavailable. The schematic and news directory still work.';}
+      finally{toggle.disabled=false;}
+    });
     const selectArea=(slug)=>{
       $$('[data-area-map] [data-map-area]').forEach(pin=>{
         pin.setAttribute('aria-pressed',String(pin.dataset.mapArea===slug));
@@ -394,17 +460,13 @@ window.gsap = gsap;
     },12000);
   }
 
-  // Reels: native scroll snap; tap empty media area to toggle paused treatment.
+  // Watch entries are image-led story cards, not playable video. Track visibility
+  // without exposing a fake pause/play interaction on static editorial imagery.
   $$('.reel').forEach((reel,i)=>{
     if('IntersectionObserver' in window){
       const io=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>.7){analyticsTrack('reel_view',{index:i,path:location.pathname});io.disconnect();}}),{threshold:[.7]});
       io.observe(reel);
     }
-    reel.addEventListener('click',e=>{
-    if(e.target.closest('a,button')) return;
-    reel.classList.toggle('paused'); reel.querySelector('img').style.filter=reel.classList.contains('paused')?'brightness(.48)':'brightness(.76)';
-    toast(reel.classList.contains('paused')?'Paused':'Playing');
-  });
   });
 })();
 

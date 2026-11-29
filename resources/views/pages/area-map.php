@@ -16,7 +16,10 @@
       <div><span class="pm-kicker">Neighbourhood guide</span><h2>Explore the local map</h2></div>
       <span class="pulse-window">REPORTS · 7 DAYS</span>
     </div>
-    <div class="area-map-illustration" data-area-map aria-label="Approximate area locations, not a street or live-traffic map">
+    <div class="map-tools"><button class="btn outline" type="button" data-load-street-map aria-pressed="false">Show street map</button><a href="https://www.openstreetmap.org/#map=12/18.55/73.84" target="_blank" rel="noopener noreferrer">Explore OpenStreetMap <?=pm_icon('arrow-right','sm')?></a></div>
+    <p class="map-provider-note" data-map-provider-status role="status">Street-map tiles are optional and load from OpenStreetMap when requested. News markers are approximate neighbourhood centres.</p>
+    <div class="area-map-illustration" data-area-map aria-label="Approximate area locations and published news reports">
+      <div class="street-map-layer" data-street-map-layer aria-hidden="true" hidden></div>
       <div class="map-grid" aria-hidden="true"></div>
       <span class="map-axis map-axis-top" aria-hidden="true">PCMC</span>
       <span class="map-axis map-axis-bottom" aria-hidden="true">PUNE</span>
@@ -24,14 +27,15 @@
         <button type="button"
           class="map-pin <?= $area['stories']>0?'has-reports':'' ?> <?= $area['traffic_reports']>0?'has-traffic-reports':'' ?>"
           style="--pin-x:<?= (float)$area['x'] ?>%;--pin-y:<?= (float)$area['y'] ?>%"
-          data-map-area="<?=pm_e($area['slug'])?>"
+          data-map-area="<?=pm_e($area['slug'])?>" data-lat="<?= (float)$area['lat'] ?>" data-lon="<?= (float)$area['lon'] ?>"
           aria-label="<?=pm_e($area['name'].': '.$area['stories'].' recent reports, '.$area['traffic_reports'].' traffic reports')?>"
           aria-pressed="false"
           title="<?=pm_e($area['name'])?>">
-          <span class="pin-core"></span>
+          <span class="pin-core" aria-hidden="true"><?= $area['stories']>0?(int)$area['stories']:'' ?></span>
         </button>
       <?php endforeach; ?>
     </div>
+    <p class="map-attribution" data-map-attribution hidden>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">Report a map issue</a></p>
     <div class="area-map-legend">
       <span><i class="legend-dot traffic"></i> Traffic stories reported</span>
       <span><i class="legend-dot coverage"></i> Local coverage</span>

@@ -31,7 +31,13 @@
           <?php endforeach; ?>
         </div>
       </fieldset>
-      <div class="preference-actions"><button class="btn red" type="submit">Save My Pune</button><span class="pm-muted" data-preference-status></span></div>
+      <fieldset class="reading-personalization">
+        <legend>Reading-based recommendations</legend>
+        <label class="setting-row"><span><b>Learn from stories I read</b><small>Optional: use opened stories and reading depth to recommend related topics and areas. No precise location, search text or third-party advertising profile is used for recommendations.</small></span><input type="checkbox" name="behavioral_personalization" <?=($state['user']['preferences']['behavioral_personalization']??false)===true?'checked':''?>></label>
+        <p class="pm-muted">Recent reading signals lose influence over 30 days. Turn this off and save to clear the recommendation history; your selected areas, saved stories and follows stay unchanged. Existing newsroom analytics are separate.</p>
+        <button type="button" class="btn outline" data-reset-reading>Reset reading recommendations</button>
+      </fieldset>
+      <div class="preference-actions"><button class="btn red" type="submit">Save My Pune</button><span class="pm-muted" role="status" data-preference-status></span></div>
     </form>
     <?php $np=array_merge(['enabled'=>true,'breaking'=>true,'following'=>true,'area_alerts'=>true,'topic_alerts'=>true,'morning_digest'=>false,'evening_digest'=>false,'weekend_digest'=>false,'timezone'=>'Asia/Kolkata'],(array)($state['user']['notification_preferences']??[])); ?>
     <form class="notification-preferences" data-notification-preferences>

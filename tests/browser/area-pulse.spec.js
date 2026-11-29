@@ -26,3 +26,38 @@ test('Nearest area suggestion requires explicit consent and manual save', async 
   await page.locator('[data-preferences] button[type="submit"]').click();
   await expect(page.locator('[data-preference-status]')).toHaveText('Saved');
 });
+
+
+test('Street map loads only on request and preserves geographic news selection', async ({page})=>{
+  let requested=0;
+  await page.route('https://tile.openstreetmap.org/**',route=>{
+    requested++;
+    return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#e2e8f0"/></svg>'});
+  });
+  await page.goto('/area-map');
+  expect(requested).toBe(0);
+  await page.locator('[data-load-street-map]').click();
+  await expect(page.locator('[data-area-map]')).toHaveClass(/has-street-map/);
+  expect(requested).toBeGreaterThan(0);
+  await expect(page.locator('[data-map-attribution]')).toBeVisible();
+  await page.locator('[data-area-map] [data-map-area="baner"]').click();
+  await expect(page.locator('[data-area-row="baner"]')).toHaveClass(/is-selected/);
+  await page.locator('[data-load-street-map]').click();
+  await expect(page.locator('[data-area-map]')).not.toHaveClass(/has-street-map/);
+});
+
+test('My Pune reader can enable and reset reading recommendations',async({page})=>{
+  await page.goto('/profile');
+  const learning=page.locator('[name="behavioral_personalization"]');
+  await expect(learning).not.toBeChecked();
+  await learning.check();
+  await page.locator('[data-preferences] button[type="submit"]').click();
+  await expect(page.locator('[data-preference-status]')).toHaveText('Saved');
+  await page.reload();
+  await expect(learning).toBeChecked();
+  await page.locator('[data-reset-reading]').click();
+  await expect(page.locator('[data-preference-status]')).toHaveText('Reading recommendations reset');
+  await learning.uncheck();
+  await page.locator('[data-preferences] button[type="submit"]').click();
+  await expect(page.locator('[data-preference-status]')).toHaveText('Saved');
+});
