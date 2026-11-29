@@ -272,6 +272,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .reel.has-video .reel-actions{bottom:82px}
 @media(max-width:699px){
   .reel.has-video>video.reel-media{top:0;bottom:var(--pm-nav-h);height:calc(100% - var(--pm-nav-h))}
-  .reel.has-video .reel-copy{bottom:100px}
-  .reel.has-video .reel-actions{bottom:100px}
+  .reel.has-video .reel-copy{bottom:132px}
+  .reel.has-video .reel-actions{bottom:132px}
 }
