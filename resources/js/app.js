@@ -188,7 +188,7 @@ window.gsap = gsap;
 
   // Progressive reveal: content remains visible when motion is reduced or IO is unavailable.
   if(!reducedMotion && 'IntersectionObserver' in window){
-    const revealNodes=$('.story.compact,.trend,.topic,.utility-card,.area-directory-item');
+    const revealNodes=$$('.story.compact,.trend,.topic,.utility-card,.area-directory-item');
     revealNodes.forEach(node=>node.classList.add('pm-reveal-pending'));
     const revealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
