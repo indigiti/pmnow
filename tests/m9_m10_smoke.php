@@ -45,4 +45,19 @@ $analytics->track((string)$updated['id'],'near_you_open',['path'=>'/near-you']);
 $summary=$analytics->newsroomSummary();
 $assert(array_key_exists('engaged_readers',$summary)&&array_key_exists('personalized_readers',$summary),'newsroom reader analytics summary available');
 
+// Behavioural affinity is opt-in, bounded and resettable.
+$users->updatePreferences(['behavioral_personalization'=>true,'reset_reading_interests'=>true]);
+$example=$feed[0];$example['is_sample']=false;$example['status']='published';
+$users->recordReadingInterest($example,'story_read_90');
+$users->recordReadingInterest($example,'story_open');
+$learned=$users->currentUser()['reading_interests']??[];
+$assert(count($learned)===1&&($learned[$example['id']]['weight']??0)===3,'reading signals deduplicate and preserve stronger engagement');
+$users->updatePreferences(['reset_reading_interests'=>true]);
+$assert(empty($users->currentUser()['reading_interests']),'reading reset clears learned profile');
+$users->recordReadingInterest($example,'story_open');
+$users->updatePreferences(['behavioral_personalization'=>false]);
+$users->recordReadingInterest($example,'story_read_90');
+$assert(empty($users->currentUser()['reading_interests']),'opt-out clears and prevents learning');
+$assert(in_array('Baner',$users->currentUser()['preferences']['areas']??[],true),'opt-out preserves manual areas');
+
 echo "M9/M10 smoke tests passed.\n";

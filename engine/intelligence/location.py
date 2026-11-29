@@ -10,14 +10,14 @@ LOCAL_ALIASES: dict[str, tuple[str, ...]] = {
     "baner": ("बाणेर",),
     "aundh": ("औंध",),
     "shivajinagar": ("शिवाजी नगर", "शिवाजीनगर"),
-    "koregaon-park": ("कोरेगाव पार्क",),
+    "koregaon-park": ("कोरेगाव पार्क", "Koregaon Park"),
     "kothrud": ("कोथरुड", "कोथरूड"),
     "hadapsar": ("हडपसर",),
     "viman-nagar": ("विमान नगर", "विमाननगर"),
     "wakad": ("वाकड",),
     "katraj": ("कात्रज",),
     "pimpri": ("पिंपरी",),
-    "hinjewadi": ("हिंजवडी", "हिंजवाडी"),
+    "hinjewadi": ("हिंजवडी", "हिंजवाडी", "Hinjawadi", "Hinjewadi IT Park"),
 }
 
 GENERIC_CITY_SLUGS = {"pune", "pcmc"}

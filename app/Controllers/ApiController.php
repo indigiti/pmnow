@@ -157,6 +157,16 @@ final class ApiController
         $user=$this->users->currentUser();
         try{
             $row=$this->analytics->track((string)$user['id'],(string)($request->body['event']??''),(array)($request->body['properties']??[]));
+            // Resolve taxonomy server-side; never trust client-supplied interests or other user IDs.
+            $event=(string)$row['event'];
+            $id=(string)($row['properties']['story_id']??'');
+            if(($user['preferences']['behavioral_personalization']??false)===true
+                && in_array($event,['story_open','story_read_50','story_read_90'],true)
+                && UuidV7::isValid($id)){
+                try{
+                    if($story=$this->stories->find($id))$this->users->recordReadingInterest($story,$event);
+                }catch(\Throwable $e){error_log('PMNow reading affinity update failed');}
+            }
             Response::json(['accepted'=>true,'event'=>$row['event']],202);
         }catch(\Throwable $e){
             Response::error('ANALYTICS_EVENT_REJECTED',$e->getMessage(),422);

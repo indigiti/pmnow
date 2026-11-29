@@ -20,6 +20,7 @@ $filterTokens = strtolower(trim(implode(' ', array_filter($filterParts))));
     <?php if(!empty($story['is_sample'])): require $viewRoot.'/components/sample-badge.php'; endif; ?>
     <a href="<?= pm_e($path) ?>"><h2 class="h1"><?= pm_e($story['headline']) ?></h2></a>
     <p class="dek"><?= pm_e($story['deck'] ?? '') ?></p>
+    <?php if(in_array('reading_interest',$story['_personalization']['reasons']??[],true)): ?><span class="reading-reason">Related to stories you read</span><?php endif; ?>
     <div class="meta"><span class="sourcepill"><?=pm_e($provider!=='' ? $provider.' · '.$sourceName : $sourceName)?></span><span class="locpill"><?=pm_icon('pin','sm')?> <?= pm_e($location) ?></span><span><?= pm_e($story['display_time'] ?? 'Updated recently') ?></span></div>
     <div class="story-actions">
       <div class="engagement" aria-label="Story engagement">

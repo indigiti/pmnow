@@ -275,3 +275,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .reel.has-video .reel-copy{bottom:132px}
   .reel.has-video .reel-actions{bottom:132px}
 }
+
+/* Optional real street background and accessible neighbourhood news counts. */
+.map-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:0 18px 8px}
+.map-tools a,.map-attribution a{color:var(--pm-blue-deep);text-decoration:underline;text-underline-offset:2px;font-size:12px}
+.map-provider-note,.map-attribution{margin:0 18px 12px;font-size:12px;line-height:1.5;color:var(--pm-muted)}
+.street-map-layer{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;background:#e9edf0}
+.street-map-layer[hidden],.map-attribution[hidden]{display:none}
+.street-map-layer img{position:absolute;max-width:none;display:block;object-fit:fill}
+.area-map-illustration.has-street-map::before,.area-map-illustration.has-street-map::after,.has-street-map .map-grid,.has-street-map .map-axis{display:none}
+.map-pin.has-reports{width:34px;height:34px}
+.map-pin.has-reports .pin-core{width:auto;height:auto;background:none;box-shadow:none;color:#fff;font-size:12px;font-weight:850}
+.reading-personalization .setting-row{align-items:start}
+.reading-personalization .setting-row input{flex-shrink:0}
+.reading-personalization p{font-size:13px;line-height:1.55;margin:10px 0}
+.reading-reason{display:inline-block;color:var(--pm-blue-deep);font-size:12px;font-weight:700;margin-top:8px}
+@media(max-width:1023px){.watch-layout .watch-page{padding-bottom:calc(var(--pm-nav-h) + env(safe-area-inset-bottom));}}
+@media(max-width:699px){.watch-layout .watch-page{padding-bottom:0;}.watch-layout .watch-empty{margin-top:84px;}}
