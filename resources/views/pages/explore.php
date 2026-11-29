@@ -4,6 +4,7 @@
     <?=pm_icon('search','sm')?><label class="sr-only" for="explore-search">Search Pune news</label><input id="explore-search" name="q" placeholder="Search Pune, stories, areas…" autocomplete="off"><button class="link" type="submit">Search</button>
   </form>
   <section id="searchResults" class="sect" hidden></section>
+  <section class="sect city-discovery-links"><a class="btn" href="<?=pm_e(pm_url('/progress'))?>">Pune Progress</a><a class="btn" href="<?=pm_e(pm_url('/ask-pune'))?>">Ask Pune</a><a class="btn" href="<?=pm_e(pm_url('/city-life'))?>">Pune Life</a><a class="btn" href="<?=pm_e(pm_url('/principles'))?>">Our principles</a></section>
   <a class="explore-map-promo" href="<?=pm_e(pm_url('/area-map'))?>">
     <span class="map-promo-icon"><?=pm_icon('pin')?></span>
     <span><small>DISCOVER PUNE</small><strong>Your neighbourhoods, mapped</strong><em>Explore local reports and traffic coverage by area</em></span>

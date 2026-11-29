@@ -59,6 +59,25 @@ final class CityLedger
         $this->store->appendEvent('city-project-history',['project_id'=>$saved['id'],'actor_id'=>$actor,'before'=>$existing,'after'=>$saved]);
         return $saved;
     }
+    public function snapshot(string $source,array $data):array
+    {
+        if(!isset(self::SOURCES[$source])||($data['source']??'')!==$source||!preg_match('/^[a-f0-9]{64}$/',(string)($data['sha256']??'')))throw new InvalidArgumentException('Invalid source snapshot');
+        $links=[];
+        foreach(array_slice((array)($data['links']??[]),0,200) as $link){
+            if(!is_array($link))continue;
+            try{$url=self::url($link['url']??'');}catch(InvalidArgumentException){continue;}
+            if(parse_url($url,PHP_URL_HOST)!==self::SOURCES[$source]['host'])continue;
+            $links[]=['title'=>self::text($link['title']??'',300),'url'=>$url];
+        }
+        return $this->store->put('city-source-snapshots',['source'=>$source,'sha256'=>$data['sha256'],'links'=>$links,'status'=>'review_required','fetched_at'=>gmdate('c')]);
+    }
+    public function snapshots():array
+    {
+        $rows=$this->store->all('city-source-snapshots');
+        usort($rows,static fn($a,$b)=>strcmp($b['fetched_at'],$a['fetched_at']));
+        $out=[];foreach($rows as $r)if(!isset($out[$r['source']]))$out[$r['source']]=$r;
+        return array_values($out);
+    }
     public function geo():array
     {
         $features=[];
