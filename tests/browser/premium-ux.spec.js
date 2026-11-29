@@ -53,8 +53,11 @@ test('Watch uses the full desktop shell, navigation rails and editorial story gr
   await expect(page.locator('.desktop-context')).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Desktop navigation'}).getByRole('link',{name:/Watch/})).toHaveAttribute('aria-current','page');
   await expect(page.locator('.watch-intro h1')).toHaveText('Watch Pune');
-  const heroImage=page.locator('.reel img').first();
-  await expect.poll(()=>heroImage.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+  const heroMedia=page.locator('.reel-media').first();
+  await expect(heroMedia).toBeVisible();
+  const mediaTag=await heroMedia.evaluate(el=>el.tagName);
+  if(mediaTag==='IMG') await expect.poll(()=>heroMedia.evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+  if(mediaTag==='VIDEO') await expect(heroMedia).toHaveAttribute('controls','');
   const metrics=await page.evaluate(()=>{
     const shell=document.querySelector('.watch-layout .app-shell');
     const header=document.querySelector('.watch-top');
