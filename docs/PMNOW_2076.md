@@ -32,3 +32,5 @@
 3. Run `python tools/city-archive.py export /private/storage/data /private/archive/new-snapshot` for a separate metadata preservation export. Run `python tools/city-archive.py verify /private/archive/new-snapshot`. It is not a full backup or a restore command.
 4. Test restore into isolated private staging and verify counts, authentication, public/private split, canonical URLs and sample safety. Rebuild indexes as required. Record restore duration and data age. No production overwrite without a verified recovery point and operator approval.
 5. Establish deletion/retention policy for user data, tips and logs separately from journalism preservation.
+
+Utility updates with explicit expired end times are excluded from active feeds. Future-start updates do not notify immediately. Projects can be withdrawn from public view; private audit history is retained. Review-overdue information is returned in the utility API, not an assertion of live validity.

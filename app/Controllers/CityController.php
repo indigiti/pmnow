@@ -37,18 +37,21 @@ final class CityController
         }
         echo '</channel></rss>';exit;
     }
-    public function acquire(string $source):never
+    public function acquire(string $source,?Request $request=null):never
     {
         $this->editor();
         if(!isset(CityLedger::SOURCES[$source]))Response::error('NOT_FOUND','Unknown source',404);
         try{$row=$this->ledger->snapshot($source,$this->python->get('/v1/civic/sources/'.$source)['data']);
+            if(isset($request?->body['_form'])){header('Location: '.pm_url('/admin/city'));exit;}
             Response::json($row,201);}
         catch(\Throwable){Response::error('SOURCE_UNAVAILABLE','Official source unavailable; no data published',503);}
     }
     public function admin():never
     {
         $this->editor();
-        $data=['projects'=>$this->ledger->projects(),'sources'=>CityLedger::SOURCES,'snapshots'=>$this->ledger->snapshots()];
+        header('Cache-Control: private, no-store');
+        header('X-Robots-Tag: noindex, nofollow');
+        $data=['projects'=>$this->ledger->allProjects(),'sources'=>CityLedger::SOURCES,'snapshots'=>$this->ledger->snapshots()];
         Response::html($this->view->render('admin/city',$data));
     }
 }

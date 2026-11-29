@@ -53,4 +53,7 @@ $assert($bad,'utility source URL rejects unsafe schemes');
 $metrics=$utility->metrics();
 $assert(array_key_exists('entities',$metrics)&&array_key_exists('active_updates',$metrics),'utility desk metrics available');
 
+$expired=$utility->createUpdate(['entity_id'=>$entity['id'],'title'=>'Expired test','ends_at'=>gmdate('c',time()-3600)]);
+$assert($expired['status']==='expired'&&$expired['follower_notifications']===0,'expired advisory is historical and does not notify');
+$assert(!in_array($expired['id'],array_column($utility->feed(null,null,true,100),'id'),true),'expired advisory excluded from active board');
 echo "M12 smoke tests passed.\n";

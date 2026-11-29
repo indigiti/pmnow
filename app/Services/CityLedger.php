@@ -33,6 +33,7 @@ final class CityLedger
         usort($rows,static fn($a,$b)=>strcmp($b['verified_at'],$a['verified_at']));
         return $rows;
     }
+    public function allProjects():array{return $this->store->all('city-projects');}
     public static function freshness(array $row,?int $now=null):string
     {
         $now??=time();$ts=strtotime((string)($row['verified_at']??''));
@@ -48,7 +49,7 @@ final class CityLedger
         $id=self::text($input['id']??'',36);
         $existing=$id&&UuidV7::isValid($id)?$this->store->get('city-projects',$id):null;
         if($id&&!$existing)throw new InvalidArgumentException('Unknown project.');
-        $row=['id'=>$existing['id']??UuidV7::generate(),'title'=>$title,'authority'=>$authority,'stage'=>$stage,'source_url'=>$evidence,'verified_at'=>gmdate('c',$ts),'summary'=>self::text($input['summary']??'',4000),'area'=>self::text($input['area']??'',120),'deadline'=>self::text($input['deadline']??'',40),'budget'=>self::text($input['budget']??'',120),'status'=>'published','license'=>in_array(($input['license']??''),['CC-BY-4.0','GODL-India'],true)?$input['license']:'unconfirmed'];
+        $row=['id'=>$existing['id']??UuidV7::generate(),'title'=>$title,'authority'=>$authority,'stage'=>$stage,'source_url'=>$evidence,'verified_at'=>gmdate('c',$ts),'summary'=>self::text($input['summary']??'',4000),'area'=>self::text($input['area']??'',120),'deadline'=>self::text($input['deadline']??'',40),'budget'=>self::text($input['budget']??'',120),'status'=>($input['status']??'')==='hidden'?'hidden':'published','license'=>in_array(($input['license']??''),['CC-BY-4.0','GODL-India'],true)?$input['license']:'unconfirmed'];
         if(isset($existing['created_at']))$row['created_at']=$existing['created_at'];
         if(is_numeric($input['lat']??null)&&is_numeric($input['lon']??null)){
             $lat=(float)$input['lat'];$lon=(float)$input['lon'];
