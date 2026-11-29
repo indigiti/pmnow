@@ -39,7 +39,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bottomnav .navitem{min-width:0;flex:initial;overflow:hidden;white-space:nowrap}
 .bottomnav .navitem span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .bottomnav .navitem .pm-icon{flex:0 0 auto}
-.bottomnav.watch-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.bottomnav.watch-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 .pm-reveal-pending{opacity:0;transform:translateY(10px)}
 .pm-revealed{opacity:1;transform:translateY(0);transition:opacity 360ms var(--pm-ease),transform 360ms var(--pm-ease)}
 .story,.trend,.topic,.utility-card,.notification-row{transition:border-color var(--pm-motion-base) ease,box-shadow var(--pm-motion-base) ease,background-color var(--pm-motion-base) ease}
