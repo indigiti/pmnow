@@ -40,6 +40,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .bottomnav .navitem span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .bottomnav .navitem .pm-icon{flex:0 0 auto}
 .bottomnav.watch-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.pm-reveal-pending{opacity:0;transform:translateY(10px)}
+.pm-revealed{opacity:1;transform:translateY(0);transition:opacity 360ms var(--pm-ease),transform 360ms var(--pm-ease)}
 .story,.trend,.topic,.utility-card,.notification-row{transition:border-color var(--pm-motion-base) ease,box-shadow var(--pm-motion-base) ease,background-color var(--pm-motion-base) ease}
 .story .media,.trendimg img,.topic img,.saved-row img{transition:transform 420ms var(--pm-ease),filter 220ms ease}
 .act,.btn,.chip,.news-map-link,.watch-read{transition:transform var(--pm-motion-fast) var(--pm-ease),background-color var(--pm-motion-fast) ease,color var(--pm-motion-fast) ease,border-color var(--pm-motion-fast) ease,box-shadow var(--pm-motion-fast) ease}
