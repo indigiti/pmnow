@@ -5,6 +5,10 @@ declare(strict_types=1);
 use PuneMirror\Core\IndexManager;
 use PuneMirror\Core\JsonStore;
 use PuneMirror\Core\PythonClient;
+use PuneMirror\Core\Request;
+use PuneMirror\Runtime\RuntimeStore;
+use PuneMirror\Services\RateLimiter;
+use PuneMirror\Services\SecurityKernel;
 use PuneMirror\Core\UuidV7;
 use PuneMirror\Repositories\File\FileAnalysisRepository;
 use PuneMirror\Repositories\File\FileClusterRepository;
@@ -52,5 +56,26 @@ $story=$storyRepo->latest(1)[0]??null; $assert((bool)$story,'published story ava
 $store->put('follows',['id'=>UuidV7::generate(),'user_id'=>$reader['id'],'story_id'=>$story['id'],'follow_type'=>'story']);
 $n=$notifications->notifyFollowers((string)$story['id'],'story_update','Test story update','Notification pipeline smoke test');
 $assert($n>=1 && count($notifications->forUser((string)$reader['id']))>=1,'follow notification persisted');
+
+
+ // Passive telemetry has its own rate bucket and cannot consume the user's mutation budget.
+$rateRuntime=new class implements RuntimeStore {
+    public array $keys=[];
+    public function get(string $key):mixed{return null;}
+    public function set(string $key,mixed $value,int $ttl=300):void{}
+    public function incrementWindow(string $key,int $windowSeconds):array{$this->keys[]=$key;return ['count'=>1,'reset_at'=>time()+$windowSeconds];}
+    public function publish(string $channel,array $payload):void{}
+};
+$rateKernel=new SecurityKernel(new RateLimiter($rateRuntime),[
+    'url'=>'http://127.0.0.1:8080',
+    'security'=>['max_request_bytes'=>1024,'csrf'=>false,'login_rate_limit'=>10],
+]);
+$rateKernel->enforce(new Request('POST','/api/v1/analytics/events',[],[],[]));
+$rateKernel->enforce(new Request('POST','/api/v1/analytics/events',[],[],[]));
+$rateKernel->enforce(new Request('PATCH','/api/v1/me/preferences',[],[],[]));
+$assert(
+    $rateRuntime->keys[0]===$rateRuntime->keys[1] && $rateRuntime->keys[1]!==$rateRuntime->keys[2],
+    'analytics telemetry uses a separate rate bucket from state mutations'
+);
 
 echo "M6 smoke tests passed.\n";
