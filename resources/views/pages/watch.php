@@ -18,7 +18,7 @@
       <a class="watch-read" href="<?=pm_e(pm_url('/'))?>">Browse latest Pune news <?=pm_icon('arrow-right','sm')?></a>
     </div>
   <?php else: ?>
-    <div class="reels" aria-label="Visual stories">
+    <section class="reels" aria-label="Visual stories">
       <?php foreach($reels as $index=>$story): $m=$story['media'][0]??null; $saved=in_array($story['id'],$userState['bookmark_story_ids']??[],true); $path=pm_story_path($story); ?>
       <article class="reel" data-reel data-reel-index="<?= (int)$index ?>">
         <img
@@ -36,13 +36,13 @@
           <small class="reel-meta"><?=pm_icon('pin','sm')?> <?= pm_e($story['locations'][0]['name']??'Pune') ?> · <?= pm_e($story['author']??'Pune Mirror Desk') ?></small>
           <a class="watch-read" href="<?=pm_e($path)?>">Read full story <?=pm_icon('arrow-right','sm')?></a>
         </div>
-        <div class="reel-actions" aria-label="Story actions">
+        <div class="reel-actions" role="group" aria-label="Story actions">
           <button type="button" data-share-url="<?=pm_e($path)?>" data-share-title="<?=pm_e($story['headline'])?>" aria-label="Share story: <?=pm_e($story['headline'])?>"><?=pm_icon('share')?></button>
           <button type="button" class="<?= $saved?'on':'' ?>" data-bookmark="<?= pm_e($story['id']) ?>" aria-label="<?= $saved?'Remove bookmark':'Save story' ?>: <?=pm_e($story['headline'])?>"><?=pm_icon('bookmark')?></button>
         </div>
       </article>
       <?php endforeach; ?>
-    </div>
+    </section>
   <?php endif; ?>
 </main>
 <nav class="bottomnav watch-nav" aria-label="Watch navigation"><a class="navitem" href="<?=pm_e(pm_url('/'))?>"><?=pm_icon('home')?><span>Home</span></a><a class="navitem" href="<?=pm_e(pm_url('/explore'))?>"><?=pm_icon('search')?><span>Explore</span></a><span class="navitem active" aria-current="page"><?=pm_icon('play')?><span>Watch</span></span><a class="navitem" href="<?=pm_e(pm_url('/utility'))?>"><?=pm_icon('grid')?><span>Utility</span></a><a class="navitem" href="<?=pm_e(pm_url('/notifications'))?>"><?=pm_icon('bell')?><span>Alerts</span></a><a class="navitem" href="<?=pm_e(pm_url('/profile'))?>"><?=pm_icon('user')?><span>My Pune</span></a></nav>
