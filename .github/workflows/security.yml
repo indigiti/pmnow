@@ -81,6 +81,7 @@ jobs:
           php tests/m12_smoke.php
           php tests/area_pulse_smoke.php
           php tests/city_ledger_smoke.php
+          php tests/city_knowledge_smoke.php
           php tests/sample_badge_smoke.php
           rm -f .env
 
