@@ -39,5 +39,6 @@ test('utility page retains mobile navigation and active state', async ({ page })
   const nav=page.getByRole('navigation',{name:'Primary'});
   await expect(nav.getByRole('link',{name:/Utility/})).toHaveAttribute('aria-current','page');
   await expect(page.locator('.utility-hero h1')).toHaveText('City status');
-  await expect(page.locator('body')).not.toHaveCSS('overflow-x','hidden');
+  const width=await page.evaluate(()=>({viewport:document.documentElement.clientWidth,content:document.documentElement.scrollWidth}));
+  expect(width.content).toBeLessThanOrEqual(width.viewport+1);
 });
