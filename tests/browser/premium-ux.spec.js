@@ -113,7 +113,8 @@ test('Watch keeps the immersive phone feed and does not fake video playback', as
   expect(metrics.scrollSnap).toContain('y');
   expect(Math.abs(metrics.reelHeight-metrics.viewportHeight)).toBeLessThanOrEqual(2);
   expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth+1);
-  await reel.click({position:{x:12,y:12}});
+  const reelBox=await reel.boundingBox();
+  await reel.click({position:{x:reelBox.width/2,y:reelBox.height/2}});
   await expect(reel).not.toHaveClass(/paused/);
   await expect(page.locator('#toast')).not.toContainText(/Playing|Paused/);
   const bookmark=reel.locator('[data-bookmark]');
