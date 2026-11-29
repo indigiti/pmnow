@@ -46,7 +46,7 @@ $robots=(string)($seo['robots']??'index,follow,max-image-preview:large');
       <span class="desktop-brand-mark">PM</span>
       <span>Pune Mirror<small>NOW · LOCAL NEWS</small></span>
     </a>
-    <nav class="desktop-nav">
+    <nav class="desktop-nav" aria-label="Desktop navigation">
       <a href="<?=pm_e(pm_url('/'))?>" <?=($activeNav??'')==='home'?'aria-current="page"':''?>><?=pm_icon('home')?> <span>Home</span></a>
       <a href="<?=pm_e(pm_url('/explore'))?>" <?=($activeNav??'')==='explore'?'aria-current="page"':''?>><?=pm_icon('search')?> <span>Explore</span></a>
       <a href="<?=pm_e(pm_url('/area-map'))?>"><?=pm_icon('pin')?> <span>Area Pulse</span></a>
